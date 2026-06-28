@@ -1,0 +1,32 @@
+{
+  "name": "Laura Joyería - Calculadora de Oro",
+  "short_name": "Laura Joyería",
+  "description": "Calculadora de compra y venta de oro de Laura Joyería. Precio spot XAU/USD en vivo, conversión USD/DOP, factores por quilate y comisión configurable.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ee",
+  "theme_color": "#b88a4a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#b88a4a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Laura Joyería" />
+<meta name="format-detection" content="telephone=no" />
+<title>Laura Joyería - Calculadora de Oro</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="logo.svg" />
+<style>
+  :root {
+    --bg-1: #faf6ee;
+    --bg-2: #f3ebdc;
+    --card: #ffffff;
+    --card-soft: #fbf6ec;
+    --border: #e7dec9;
+    --border-strong: #d8c9a8;
+    --text: #2a2018;
+    --text-soft: #5a4a36;
+    --muted: #8b7d6a;
+    --gold: #b88a4a;
+    --gold-bright: #d2a868;
+    --gold-deep: #8d6730;
+    --buy: #2f7d3a;
+    --buy-bg: #eaf5ec;
+    --buy-border: #c9e2cd;
+    --sell: #a87018;
+    --sell-bg: #faf0d9;
+    --sell-border: #ebd9a8;
+    --dop: #1f5a8a;
+    --dop-bg: #e7f0f8;
+    --danger: #b03030;
+    --warning-bg: #fff4d4;
+    --warning-border: #e8d28a;
+    --warning-text: #7a5a10;
+    --shadow: 0 2px 12px rgba(120, 90, 40, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-text-size-adjust: 100%;
+  }
+  .container { max-width: 520px; margin: 0 auto; padding: 18px 14px 40px; }
+
+  /* HEADER LOGO */
+  .brand { text-align: center; padding: 14px 12px 10px; margin-bottom: 12px; }
+  .brand .logo-laura {
+    font-family: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', 'Lucida Handwriting', cursive;
+    font-size: 76px; line-height: 0.9;
+    background: linear-gradient(180deg, #d2a868 0%, #b88a4a 55%, #8d6730 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    margin: 0 0 4px; letter-spacing: -1px;
+    font-weight: 700;
+    font-style: italic;
+  }
+  .brand .ornamented {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin: 6px 0 2px;
+  }
+  .brand .ornamented .line { flex: 0 1 64px; height: 1px; background: var(--gold); }
+  .brand .ornamented .diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+  .brand .joyeria {
+    font-family: 'Optima', 'Didot', 'Hoefler Text', 'Times New Roman', serif;
+    font-size: 19px; font-weight: 500; letter-spacing: 7px;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .brand .desde {
+    font-family: 'Optima', 'Didot', serif;
+    font-size: 11px; letter-spacing: 5px;
+    color: var(--gold-deep); margin-top: 8px; text-transform: uppercase;
+  }
+  .brand .calc-title {
+    font-family: 'Optima', 'Didot', serif;
+    font-size: 14px; letter-spacing: 3px;
+    color: var(--muted); margin-top: 12px; text-transform: uppercase;
+  }
+
+  /* Banner modo local */
+  .local-banner {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-text);
+    padding: 10px 12px; border-radius: 10px;
+    font-size: 12px; line-height: 1.45;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .local-banner.show { display: block; }
+  .local-banner strong { color: var(--warning-text); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-soft { background: var(--card-soft); }
+
+  .price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .price-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .price-value {
+    font-size: 24px; font-weight: 700;
+    color: var(--gold-deep); margin-top: 4px;
+    font-family: 'Optima', 'Didot', 'Hoefler Text', serif;
+  }
+  .fx-card .price-value { color: var(--dop); }
+  .price-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* TODOS los botones — touch-friendly iOS */
+  button {
+    appearance: none; -webkit-appearance: none;
+    font-family: inherit; cursor: pointer;
+    min-height: 44px;  /* iOS Apple HIG */
+    touch-action: manipulation;
+  }
+  .btn {
+    background: #fff; color: var(--text);
+    border: 1px solid var(--border-strong); padding: 9px 14px; border-radius: 9px;
+    font-size: 14px; font-weight: 600;
+    transition: transform 0.05s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: #fff; border: none; font-size: 20px; padding: 10px 16px; min-width: 56px;
+    box-shadow: 0 2px 6px rgba(184, 138, 74, 0.4);
+  }
+  .btn-fx {
+    background: linear-gradient(135deg, #4a8cc0, #1f5a8a);
+    color: #fff; border: none; font-size: 20px; padding: 10px 16px; min-width: 56px;
+    box-shadow: 0 2px 6px rgba(31, 90, 138, 0.3);
+  }
+
+  label { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 600; }
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: #fff; color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 12px 14px; font-size: 17px; font-weight: 600;
+    outline: none; transition: border 0.15s ease;
+    font-family: inherit;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus { border-color: var(--gold); }
+  .field { margin-bottom: 10px; }
+
+  /* KARAT BUTTONS — iOS-compatible */
+  .karat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .karat-btn {
+    background: #fff; border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 12px 4px; text-align: center;
+    transition: all 0.15s ease;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 64px;
+  }
+  .karat-btn .k { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .karat-btn .p { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1; }
+  .karat-btn.active {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    border-color: var(--gold-deep);
+    box-shadow: 0 2px 8px rgba(184, 138, 74, 0.4);
+  }
+  .karat-btn.active .k, .karat-btn.active .p { color: #fff; }
+  .karat-btn:active { transform: scale(0.95); }
+
+  /* Comisión */
+  .commission-row { display: flex; gap: 10px; align-items: end; }
+  .commission-row .field { flex: 1; margin-bottom: 0; }
+  .commission-row .pct-suffix {
+    padding: 12px 14px; font-size: 17px; font-weight: 700;
+    color: var(--gold-deep); background: var(--card-soft);
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    align-self: stretch; display: flex; align-items: center;
+  }
+
+  /* RESULTADOS */
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .result-block { border-radius: 12px; padding: 12px; border: 1px solid var(--border); background: var(--card); }
+  .result-block.buy { background: var(--buy-bg); border-color: var(--buy-border); }
+  .result-block.sell { background: var(--sell-bg); border-color: var(--sell-border); }
+  .result-block .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+  .result-block.buy .tag { color: var(--buy); }
+  .result-block.sell .tag { color: var(--sell); }
+  .result-block .label-sub { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .result-block .price-per-g { font-size: 12px; color: var(--text-soft); margin-bottom: 6px; }
+
+  .line-item { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-size: 12px; }
+  .line-item .lbl { color: var(--muted); }
+  .line-item .val { font-weight: 600; color: var(--text-soft); }
+  .line-item.commission .lbl, .line-item.commission .val { color: var(--gold-deep); font-weight: 600; }
+
+  .result-block .total-final {
+    margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    font-family: 'Optima', 'Didot', serif;
+    font-size: 22px; font-weight: 700; line-height: 1.1;
+    color: var(--text);
+  }
+  .result-block.buy .total-final { color: var(--buy); }
+  .result-block.sell .total-final { color: var(--sell); }
+
+  .result-block .total-dop {
+    margin-top: 6px; font-size: 15px; font-weight: 700;
+    color: var(--dop); padding-top: 6px;
+    border-top: 1px dashed rgba(0,0,0,0.1);
+  }
+  .result-block .total-dop .dop-label {
+    display: block; font-size: 9px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 2px;
+  }
+
+  .status { font-size: 12px; padding: 5px 10px; border-radius: 8px; display: inline-block; font-weight: 600; }
+  .status.ok { color: var(--buy); background: var(--buy-bg); }
+  .status.err { color: var(--danger); background: rgba(176,48,48,0.08); }
+  .status.loading { color: var(--dop); background: var(--dop-bg); }
+
+  /* DETAILS */
+  details summary { color: var(--gold-deep); font-size: 12px; padding: 8px 4px; font-weight: 600; letter-spacing: 0.5px; user-select: none; }
+  details[open] summary { color: var(--gold); }
+  .manual-row { display: flex; gap: 8px; align-items: end; }
+  .manual-row .field { flex: 1; margin-bottom: 0; }
+
+  /* FACTORES */
+  .factor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .factor-block { background: var(--card-soft); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+  .factor-block.buy-block { border-left: 3px solid var(--buy); }
+  .factor-block.sell-block { border-left: 3px solid var(--sell); }
+  .factor-block h4 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .factor-block.buy-block h4 { color: var(--buy); }
+  .factor-block.sell-block h4 { color: var(--sell); }
+  .factor-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .factor-row label { flex: 0 0 32px; margin: 0; font-size: 12px; color: var(--text); }
+  .factor-row input { padding: 8px 8px; font-size: 14px; }
+  .factor-row .pct { color: var(--muted); font-size: 12px; }
+  .reset-btn { font-size: 11px; margin-top: 6px; padding: 8px 10px; }
+
+  .footer {
+    text-align: center; color: var(--muted); font-size: 11px; margin-top: 16px; line-height: 1.5;
+    font-family: 'Optima', 'Didot', serif; letter-spacing: 0.5px;
+  }
+  .footer .brand-tag { color: var(--gold); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; }
+
+  @media (max-width: 360px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .brand .logo-laura { font-size: 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- BRAND HEADER -->
+  <div class="brand">
+    <div class="logo-laura">Laura</div>
+    <div class="ornamented">
+      <span class="line"></span>
+      <span class="diamond"></span>
+      <span class="joyeria">Joyería</span>
+      <span class="diamond"></span>
+      <span class="line"></span>
+    </div>
+    <div class="desde">Desde 1991</div>
+    <div class="calc-title">Calculadora de Oro</div>
+  </div>
+
+  <!-- Banner modo local -->
+  <div class="local-banner" id="localBanner">
+    <strong>Modo local detectado.</strong> iOS Safari no permite cargar precios automáticamente desde archivos descargados.
+    Ingresa los precios manualmente abajo (se guardan en tu iPhone).
+    Para tener actualización automática, hostea la app en Netlify Drop (gratis).
+  </div>
+
+  <!-- Precio Spot Oro -->
+  <div class="card">
+    <div class="price-row">
+      <div>
+        <div class="price-label">Precio spot XAU/USD</div>
+        <div class="price-value" id="spotPrice">—</div>
+        <div class="price-meta" id="spotMeta">por onza troy (31.1035 g)</div>
+      </div>
+      <button type="button" class="btn-gold" id="refreshBtn" title="Actualizar oro">&#8635;</button>
+    </div>
+    <div style="margin-top:10px"><span class="status loading" id="status">Iniciando…</span></div>
+    <details id="goldManualWrap">
+      <summary>✎ Ingresar precio de oro manual</summary>
+      <div class="manual-row" style="margin-top:8px">
+        <div class="field">
+          <label>USD por onza troy</label>
+          <input type="text" id="manualPrice" inputmode="decimal" placeholder="ej. 2350.00" autocomplete="off" />
+        </div>
+        <button type="button" class="btn" id="applyManual">Aplicar</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- Tipo de cambio USD/DOP -->
+  <div class="card fx-card">
+    <div class="price-row">
+      <div>
+        <div class="price-label">Tipo de cambio USD → DOP</div>
+        <div class="price-value" id="fxRate">—</div>
+        <div class="price-meta" id="fxMeta">tasa de referencia de mercado</div>
+      </div>
+      <button type="button" class="btn-fx" id="refreshFxBtn" title="Actualizar tasa">&#8635;</button>
+    </div>
+    <div style="margin-top:10px"><span class="status loading" id="fxStatus">Iniciando…</span></div>
+    <details id="fxManualWrap">
+      <summary>✎ Ingresar tasa manual</summary>
+      <div class="manual-row" style="margin-top:8px">
+        <div class="field">
+          <label>DOP por 1 USD (venta)</label>
+          <input type="text" id="manualFx" inputmode="decimal" placeholder="ej. 62.50" autocomplete="off" />
+        </div>
+        <button type="button" class="btn" id="applyManualFx">Aplicar</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px; line-height:1.4;">
+        Consulta BCRD, Banreservas, Popular o BHD e ingresa la tasa exacta del día.
+      </div>
+    </details>
+  </div>
+
+  <!-- Quilate -->
+  <div class="card">
+    <label>Pureza (quilates)</label>
+    <div class="karat-grid" id="karatGrid">
+      <button type="button" class="karat-btn" data-k="10"><span class="k">10K</span><span class="p">41.7%</span></button>
+      <button type="button" class="karat-btn" data-k="14"><span class="k">14K</span><span class="p">58.3%</span></button>
+      <button type="button" class="karat-btn" data-k="18"><span class="k">18K</span><span class="p">75.0%</span></button>
+      <button type="button" class="karat-btn active" data-k="24"><span class="k">24K</span><span class="p">99.9%</span></button>
+    </div>
+  </div>
+
+  <!-- Cantidad + Comisión + Resultados -->
+  <div class="card">
+    <div class="field">
+      <label>Cantidad de oro (gramos)</label>
+      <input type="text" id="grams" inputmode="decimal" placeholder="ej. 5.50" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label>Comisión (recargo a compra y venta)</label>
+      <div class="commission-row">
+        <div class="field">
+          <input type="text" id="commission" inputmode="decimal" placeholder="0" autocomplete="off" />
+        </div>
+        <div class="pct-suffix">%</div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-block buy">
+        <div class="tag">Compra (oro usado)</div>
+        <div class="label-sub">Pago al cliente</div>
+        <div class="price-per-g" id="buyPerG">$0.00 / g</div>
+        <div class="line-item"><span class="lbl">Subtotal</span><span class="val" id="buySubtotal">$0.00</span></div>
+        <div class="line-item commission" id="buyCommissionLine" style="display:none">
+          <span class="lbl">+ Comisión <span id="buyCommPct"></span></span>
+          <span class="val" id="buyCommissionAmt">$0.00</span>
+        </div>
+        <div class="total-final" id="buyTotal">$0.00</div>
+        <div class="total-dop">
+          <span class="dop-label">Equivalente DOP</span>
+          <span id="buyTotalDop">RD$ 0.00</span>
+        </div>
+      </div>
+      <div class="result-block sell">
+        <div class="tag">Venta (oro nuevo)</div>
+        <div class="label-sub">Precio al cliente</div>
+        <div class="price-per-g" id="sellPerG">$0.00 / g</div>
+        <div class="line-item"><span class="lbl">Subtotal</span><span class="val" id="sellSubtotal">$0.00</span></div>
+        <div class="line-item commission" id="sellCommissionLine" style="display:none">
+          <span class="lbl">+ Comisión <span id="sellCommPct"></span></span>
+          <span class="val" id="sellCommissionAmt">$0.00</span>
+        </div>
+        <div class="total-final" id="sellTotal">$0.00</div>
+        <div class="total-dop">
+          <span class="dop-label">Equivalente DOP</span>
+          <span id="sellTotalDop">RD$ 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px; font-size:11px; color:var(--muted); text-align:center;">
+      Valor teórico (24K puro): <span id="theoreticalPerG">—</span> / gramo
+    </div>
+  </div>
+
+  <!-- Factores -->
+  <div class="card card-soft">
+    <details>
+      <summary>⚙ Configurar factores por quilate</summary>
+      <div style="margin-top:10px; font-size:11px; color:var(--muted); line-height:1.5;">
+        Define qué porcentaje del valor teórico aplicar.
+        Ej.: 85% = pago 85% del valor spot al comprar oro usado.
+        115% = vendo 15% sobre spot en joyería nueva.
+      </div>
+      <div class="factor-grid" style="margin-top:10px">
+        <div class="factor-block buy-block">
+          <h4>Factor de compra</h4>
+          <div class="factor-row"><label>10K</label><input type="text" data-fc="10" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>14K</label><input type="text" data-fc="14" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>18K</label><input type="text" data-fc="18" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>24K</label><input type="text" data-fc="24" inputmode="numeric"/><span class="pct">%</span></div>
+        </div>
+        <div class="factor-block sell-block">
+          <h4>Factor de venta</h4>
+          <div class="factor-row"><label>10K</label><input type="text" data-fs="10" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>14K</label><input type="text" data-fs="14" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>18K</label><input type="text" data-fs="18" inputmode="numeric"/><span class="pct">%</span></div>
+          <div class="factor-row"><label>24K</label><input type="text" data-fs="24" inputmode="numeric"/><span class="pct">%</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn reset-btn" id="resetFactors">Restablecer valores por defecto</button>
+    </details>
+  </div>
+
+  <div class="footer">
+    <div class="brand-tag">Laura Joyería · Desde 1991</div>
+    <div style="margin-top:6px">Oro: api.gold-api.com · Cambio: open.er-api.com</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== Detección de protocolo =====
+  var isLocalFile = (location.protocol === 'file:' || location.protocol === 'content:');
+  if (isLocalFile) {
+    document.getElementById('localBanner').classList.add('show');
+    document.getElementById('goldManualWrap').setAttribute('open', '');
+    document.getElementById('fxManualWrap').setAttribute('open', '');
+  }
+
+  // ===== Constantes =====
+  var TROY_OZ_TO_GRAM = 31.1034768;
+  var PURITY = { 10: 0.4167, 14: 0.5833, 18: 0.75, 24: 0.999 };
+  var DEFAULT_BUY  = { 10: 78, 14: 82, 18: 85, 24: 90 };
+  var DEFAULT_SELL = { 10: 115, 14: 115, 18: 118, 24: 120 };
+
+  // ===== Estado =====
+  var spotPerOz = null;
+  var fxUsdDop = null;
+  var selectedK = 24;
+  var lastUpdated = null;
+  var fxLastUpdated = null;
+
+  // ===== Helpers =====
+  function $(id) { return document.getElementById(id); }
+  function safeLS_get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeLS_set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // Acepta números con coma o punto decimal
+  function parseNum(s) {
+    if (s == null) return NaN;
+    if (typeof s === 'number') return s;
+    s = String(s).trim().replace(/\s/g, '').replace(',', '.');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function fmtUSD(n) {
+    return isFinite(n) ? '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '$—';
+  }
+  function fmtDOP(n) {
+    return isFinite(n) ? 'RD$ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'RD$ —';
+  }
+  function fmtRate(n) {
+    return isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' DOP' : '—';
+  }
+  function setStatus(text, kind, id) {
+    var s = $(id || 'status');
+    if (!s) return;
+    s.className = 'status ' + (kind || '');
+    s.textContent = text;
+  }
+
+  // ===== Carga de configuración =====
+  function loadObj(key, defaults) {
+    try {
+      var raw = safeLS_get(key);
+      var saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved === 'object') {
+        var out = {};
+        [10, 14, 18, 24].forEach(function (k) {
+          out[k] = (typeof saved[k] === 'number' && saved[k] >= 0) ? saved[k] : defaults[k];
+        });
+        return out;
+      }
+    } catch (e) {}
+    var fresh = {}; Object.keys(defaults).forEach(function (k) { fresh[k] = defaults[k]; });
+    return fresh;
+  }
+  function saveFactors() {
+    safeLS_set('buyFactors', JSON.stringify(buyFactors));
+    safeLS_set('sellFactors', JSON.stringify(sellFactors));
+  }
+
+  var buyFactors = loadObj('buyFactors', DEFAULT_BUY);
+  var sellFactors = loadObj('sellFactors', DEFAULT_SELL);
+  var commissionPct = parseNum(safeLS_get('commissionPct')) || 0;
+
+  function fillFactorInputs() {
+    [10, 14, 18, 24].forEach(function (k) {
+      var bi = document.querySelector('input[data-fc="' + k + '"]');
+      var si = document.querySelector('input[data-fs="' + k + '"]');
+      if (bi) bi.value = buyFactors[k];
+      if (si) si.value = sellFactors[k];
+    });
+  }
+
+  // ===== Recargar valores guardados =====
+  (function restoreSaved() {
+    var savedSpot = safeLS_get('lastSpot');
+    if (savedSpot) {
+      try {
+        var o = JSON.parse(savedSpot);
+        if (o && typeof o.price === 'number') {
+          spotPerOz = o.price; lastUpdated = o.ts || null;
+        }
+      } catch (e) {}
+    }
+    var savedFx = safeLS_get('lastFx');
+    if (savedFx) {
+      try {
+        var f = JSON.parse(savedFx);
+        if (f && typeof f.rate === 'number') {
+          fxUsdDop = f.rate; fxLastUpdated = f.ts || null;
+        }
+      } catch (e) {}
+    }
+    var savedGrams = safeLS_get('lastGrams');
+    if (savedGrams) { $('grams').value = savedGrams; }
+  })();
+
+  // ===== Cálculo principal =====
+  function recalc() {
+    var grams = parseNum($('grams').value) || 0;
+    var purity = PURITY[selectedK];
+    var buyPct = (buyFactors[selectedK] || 0) / 100;
+    var sellPct = (sellFactors[selectedK] || 0) / 100;
+    var commPct = (commissionPct || 0) / 100;
+
+    if (spotPerOz == null || !isFinite(spotPerOz)) {
+      $('theoreticalPerG').textContent = '—';
+      ['buyPerG','sellPerG'].forEach(function (id) { $(id).textContent = '$0.00 / g'; });
+      ['buySubtotal','sellSubtotal','buyCommissionAmt','sellCommissionAmt','buyTotal','sellTotal'].forEach(function (id) { $(id).textContent = fmtUSD(0); });
+      $('buyTotalDop').textContent = fmtDOP(0); $('sellTotalDop').textContent = fmtDOP(0);
+      $('buyCommissionLine').style.display = 'none';
+      $('sellCommissionLine').style.display = 'none';
+      return;
+    }
+
+    var perG24 = spotPerOz / TROY_OZ_TO_GRAM;
+    var theoreticalPerGk = perG24 * purity;
+    var buyPerG = theoreticalPerGk * buyPct;
+    var sellPerG = theoreticalPerGk * sellPct;
+    var buySubtotal = buyPerG * grams;
+    var sellSubtotal = sellPerG * grams;
+    var buyCommAmt = buySubtotal * commPct;
+    var sellCommAmt = sellSubtotal * commPct;
+    var buyTotal = buySubtotal + buyCommAmt;
+    var sellTotal = sellSubtotal + sellCommAmt;
+
+    $('theoreticalPerG').textContent = fmtUSD(theoreticalPerGk);
+    $('buyPerG').textContent = fmtUSD(buyPerG) + ' / g';
+    $('sellPerG').textContent = fmtUSD(sellPerG) + ' / g';
+    $('buySubtotal').textContent = fmtUSD(buySubtotal);
+    $('sellSubtotal').textContent = fmtUSD(sellSubtotal);
+    $('buyCommissionAmt').textContent = fmtUSD(buyCommAmt);
+    $('sellCommissionAmt').textContent = fmtUSD(sellCommAmt);
+    $('buyTotal').textContent = fmtUSD(buyTotal);
+    $('sellTotal').textContent = fmtUSD(sellTotal);
+
+    if (commissionPct > 0) {
+      $('buyCommissionLine').style.display = 'flex';
+      $('sellCommissionLine').style.display = 'flex';
+      $('buyCommPct').textContent = '(' + commissionPct + '%)';
+      $('sellCommPct').textContent = '(' + commissionPct + '%)';
+    } else {
+      $('buyCommissionLine').style.display = 'none';
+      $('sellCommissionLine').style.display = 'none';
+    }
+
+    if (fxUsdDop && fxUsdDop > 0) {
+      $('buyTotalDop').textContent = fmtDOP(buyTotal * fxUsdDop);
+      $('sellTotalDop').textContent = fmtDOP(sellTotal * fxUsdDop);
+    } else {
+      $('buyTotalDop').textContent = 'RD$ —';
+      $('sellTotalDop').textContent = 'RD$ —';
+    }
+  }
+
+  function updateSpotDisplay() {
+    if (spotPerOz == null) { $('spotPrice').textContent = '—'; return; }
+    $('spotPrice').textContent = fmtUSD(spotPerOz);
+    var ts = lastUpdated ? new Date(lastUpdated).toLocaleString() : 'manual';
+    $('spotMeta').textContent = 'por onza troy · ' + ts;
+  }
+  function updateFxDisplay() {
+    if (fxUsdDop == null) { $('fxRate').textContent = '—'; return; }
+    $('fxRate').textContent = fmtRate(fxUsdDop);
+    var ts = fxLastUpdated ? new Date(fxLastUpdated).toLocaleString() : 'manual';
+    $('fxMeta').textContent = '1 USD = ' + fxUsdDop.toFixed(4) + ' DOP · ' + ts;
+  }
+
+  // ===== Fetch APIs (solo si no es archivo local) =====
+  function fetchSpot() {
+    if (isLocalFile) {
+      setStatus('Modo local: ingresa precio manualmente abajo ↓', 'err');
+      return;
+    }
+    if (typeof fetch !== 'function') {
+      setStatus('Navegador sin soporte de fetch. Ingresa manual.', 'err');
+      return;
+    }
+    setStatus('Cargando precio del oro…', 'loading');
+    fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (data) {
+        if (!data || typeof data.price !== 'number') throw new Error('Respuesta inválida');
+        spotPerOz = data.price;
+        lastUpdated = data.updatedAt || new Date().toISOString();
+        safeLS_set('lastSpot', JSON.stringify({ price: spotPerOz, ts: lastUpdated }));
+        updateSpotDisplay(); recalc();
+        setStatus('Oro actualizado · ' + new Date().toLocaleTimeString(), 'ok');
+      })
+      .catch(function (err) {
+        if (spotPerOz != null) {
+          updateSpotDisplay(); recalc();
+          setStatus('Sin conexión · usando último precio guardado', 'err');
+        } else {
+          setStatus('No se pudo cargar. Ingresa manual ↓', 'err');
+        }
+      });
+  }
+
+  function fetchFx() {
+    if (isLocalFile) {
+      setStatus('Modo local: ingresa tasa manualmente abajo ↓', 'err', 'fxStatus');
+      return;
+    }
+    if (typeof fetch !== 'function') {
+      setStatus('Navegador sin soporte de fetch. Ingresa manual.', 'err', 'fxStatus');
+      return;
+    }
+    setStatus('Cargando tasa USD/DOP…', 'loading', 'fxStatus');
+    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (data) {
+        var rate = data && data.rates && data.rates.DOP;
+        if (typeof rate !== 'number' || rate <= 0) throw new Error('DOP no disponible');
+        fxUsdDop = rate;
+        fxLastUpdated = (data.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date()).toISOString();
+        safeLS_set('lastFx', JSON.stringify({ rate: fxUsdDop, ts: fxLastUpdated }));
+        updateFxDisplay(); recalc();
+        setStatus('Tasa actualizada · ' + new Date().toLocaleTimeString(), 'ok', 'fxStatus');
+      })
+      .catch(function () {
+        fetch('https://api.exchangerate-api.com/v4/latest/USD', { cache: 'no-store' })
+          .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+          .then(function (data) {
+            var rate = data && data.rates && data.rates.DOP;
+            if (typeof rate !== 'number' || rate <= 0) throw new Error('DOP no disponible');
+            fxUsdDop = rate; fxLastUpdated = new Date().toISOString();
+            safeLS_set('lastFx', JSON.stringify({ rate: fxUsdDop, ts: fxLastUpdated }));
+            updateFxDisplay(); recalc();
+            setStatus('Tasa actualizada · ' + new Date().toLocaleTimeString(), 'ok', 'fxStatus');
+          })
+          .catch(function () {
+            if (fxUsdDop != null) {
+              updateFxDisplay(); recalc();
+              setStatus('Sin conexión · usando última tasa', 'err', 'fxStatus');
+            } else {
+              setStatus('No se pudo cargar. Ingresa manual ↓', 'err', 'fxStatus');
+            }
+          });
+      });
+  }
+
+  // ===== Eventos (touch + click) — robustos en iOS =====
+  function bindTap(el, fn) {
+    if (!el) return;
+    // Click cubre tanto mouse como tap en iOS moderno
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      fn.call(this, ev);
+    }, false);
+  }
+
+  // Karat buttons
+  var karatBtns = document.querySelectorAll('.karat-btn');
+  for (var i = 0; i < karatBtns.length; i++) {
+    (function (btn) {
+      bindTap(btn, function () {
+        for (var j = 0; j < karatBtns.length; j++) karatBtns[j].classList.remove('active');
+        btn.classList.add('active');
+        selectedK = parseInt(btn.getAttribute('data-k'), 10);
+        recalc();
+      });
+    })(karatBtns[i]);
+  }
+
+  // Inputs de cantidad y comisión
+  $('grams').addEventListener('input', function () {
+    safeLS_set('lastGrams', this.value);
+    recalc();
+  });
+  $('commission').value = commissionPct || '';
+  $('commission').addEventListener('input', function () {
+    var v = parseNum(this.value);
+    commissionPct = (isFinite(v) && v >= 0) ? v : 0;
+    safeLS_set('commissionPct', String(commissionPct));
+    recalc();
+  });
+
+  bindTap($('refreshBtn'), fetchSpot);
+  bindTap($('refreshFxBtn'), fetchFx);
+
+  bindTap($('applyManual'), function () {
+    var v = parseNum($('manualPrice').value);
+    if (isFinite(v) && v > 0) {
+      spotPerOz = v; lastUpdated = new Date().toISOString();
+      safeLS_set('lastSpot', JSON.stringify({ price: spotPerOz, ts: lastUpdated, manual: true }));
+      updateSpotDisplay(); recalc();
+      setStatus('Precio manual aplicado: ' + fmtUSD(v), 'ok');
+    } else {
+      setStatus('Ingresa un número válido', 'err');
+    }
+  });
+  bindTap($('applyManualFx'), function () {
+    var v = parseNum($('manualFx').value);
+    if (isFinite(v) && v > 0) {
+      fxUsdDop = v; fxLastUpdated = new Date().toISOString();
+      safeLS_set('lastFx', JSON.stringify({ rate: fxUsdDop, ts: fxLastUpdated, manual: true }));
+      updateFxDisplay(); recalc();
+      setStatus('Tasa manual aplicada: ' + v.toFixed(4) + ' DOP', 'ok', 'fxStatus');
+    } else {
+      setStatus('Ingresa una tasa válida', 'err', 'fxStatus');
+    }
+  });
+
+  // Factores
+  fillFactorInputs();
+  document.querySelectorAll('input[data-fc]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var k = parseInt(inp.getAttribute('data-fc'), 10);
+      var v = parseNum(inp.value);
+      if (isFinite(v) && v >= 0) { buyFactors[k] = v; saveFactors(); recalc(); }
+    });
+  });
+  document.querySelectorAll('input[data-fs]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var k = parseInt(inp.getAttribute('data-fs'), 10);
+      var v = parseNum(inp.value);
+      if (isFinite(v) && v >= 0) { sellFactors[k] = v; saveFactors(); recalc(); }
+    });
+  });
+  bindTap($('resetFactors'), function () {
+    buyFactors = {}; sellFactors = {};
+    Object.keys(DEFAULT_BUY).forEach(function (k) { buyFactors[k] = DEFAULT_BUY[k]; });
+    Object.keys(DEFAULT_SELL).forEach(function (k) { sellFactors[k] = DEFAULT_SELL[k]; });
+    saveFactors(); fillFactorInputs(); recalc();
+  });
+
+  // Render inicial con datos guardados (si los hay)
+  updateSpotDisplay(); updateFxDisplay(); recalc();
+
+  // Solo intentar fetch si no estamos en archivo local
+  if (!isLocalFile) {
+    fetchSpot();
+    fetchFx();
+  } else {
+    setStatus('Listo · usa el modo manual', spotPerOz ? 'ok' : 'loading');
+    setStatus('Listo · usa el modo manual', fxUsdDop ? 'ok' : 'loading', 'fxStatus');
+  }
+
+  // Service worker solo si servimos por HTTPS
+  if (!isLocalFile && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

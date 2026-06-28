@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Laura Joyería - desde 1991">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d2a868"/>
+      <stop offset="55%" stop-color="#b88a4a"/>
+      <stop offset="100%" stop-color="#8d6730"/>
+    </linearGradient>
+  </defs>
+
+  <!-- "Laura" en script italica dorada -->
+  <text x="300" y="135" text-anchor="middle"
+        font-family="'Pinyon Script','Allura','Great Vibes','Brush Script MT','Lucida Handwriting','Apple Chancery','Snell Roundhand',cursive"
+        font-size="148" font-style="italic" font-weight="400"
+        fill="url(#gold)" letter-spacing="-2">Laura</text>
+
+  <!-- Ornamento: línea + diamante + JOYERÍA + diamante + línea -->
+  <g fill="url(#gold)" stroke="url(#gold)" stroke-width="1.5">
+    <line x1="120" y1="180" x2="200" y2="180" stroke-linecap="round"/>
+    <line x1="400" y1="180" x2="480" y2="180" stroke-linecap="round"/>
+    <!-- diamantes pequeños -->
+    <g transform="translate(212,180)">
+      <polygon points="0,-5 5,0 0,5 -5,0"/>
+      <polygon points="0,-2.5 2.5,0 0,2.5 -2.5,0" fill="#f5e2bb"/>
+    </g>
+    <g transform="translate(388,180)">
+      <polygon points="0,-5 5,0 0,5 -5,0"/>
+      <polygon points="0,-2.5 2.5,0 0,2.5 -2.5,0" fill="#f5e2bb"/>
+    </g>
+  </g>
+
+  <!-- JOYERÍA en versales con tracking -->
+  <text x="300" y="190" text-anchor="middle"
+        font-family="'Cormorant Garamond','Cinzel','Trajan Pro','Optima','Didot','Times New Roman',serif"
+        font-size="32" font-weight="500"
+        fill="url(#gold)" letter-spacing="9">JOYERÍA</text>
+
+  <!-- DESDE 1991 -->
+  <text x="300" y="238" text-anchor="middle"
+        font-family="'Cormorant Garamond','Optima','Didot','Times New Roman',serif"
+        font-size="16" font-weight="400"
+        fill="url(#gold)" letter-spacing="6">DESDE 1991</text>
+</svg>
